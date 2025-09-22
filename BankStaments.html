@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Statements</title>
+    <style>
+        /* CSS starts here */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .container h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .controls .form-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .controls label {
+            margin-right: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .controls select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        
+        .statements-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .statements-table th, .statements-table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .statements-table th {
+            background-color: #ecf0f1;
+            color: #333;
+            text-transform: uppercase;
+        }
+
+        .statements-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .positive {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        /* CSS ends here */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Account Statements</h2>
+        
+        <div class="controls">
+            <div class="form-group">
+                <label for="statementPeriod">Select Period:</label>
+                <select id="statementPeriod">
+                    <option value="current">Current Month</option>
+                    <option value="last_3_months">Last 3 Months</option>
+                    <option value="last_6_months">Last 6 Months</option>
+                    <option value="last_12_months">Last 12 Months</option>
+                </select>
+            </div>
+        </div>
+
+        <table class="statements-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Transaction ID</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="statements-table-body">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        /* JavaScript starts here */
+        document.addEventListener('DOMContentLoaded', () => {
+            const statementPeriodSelect = document.getElementById('statementPeriod');
+            const tableBody = document.getElementById('statements-table-body');
+            
+            // Sample data for demonstration purposes
+            const allTransactions = [
+                { date: '2025-09-22', id: 'TRX12345', description: 'Online Subscription', amount: -15.00, balance: 5435.00 },
+                { date: '2025-09-21', id: 'TRX12344', description: 'Grocery Store', amount: -75.25, balance: 5450.00 },
+                { date: '2025-09-20', id: 'TRX12343', description: 'Salary Deposit', amount: 2500.00, balance: 5525.25 },
+                { date: '2025-08-15', id: 'TRX12342', description: 'Utility Bill Payment', amount: -120.00, balance: 3025.25 },
+                { date: '2025-07-10', id: 'TRX12341', description: 'Restaurant', amount: -45.50, balance: 3145.25 },
+                { date: '2025-06-05', id: 'TRX12340', description: 'ATM Withdrawal', amount: -200.00, balance: 3190.75 },
+                { date: '2025-05-30', id: 'TRX12339', description: 'Credit Card Payment', amount: -500.00, balance: 3390.75 },
+                { date: '2025-04-25', id: 'TRX12338', description: 'Online Shopping', amount: -85.75, balance: 3890.75 },
+            ];
+
+            // Function to render transactions based on a filter
+            const renderTransactions = (transactions) => {
+                tableBody.innerHTML = ''; // Clear existing rows
+                transactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
+                    const formattedAmount = `${transaction.amount >= 0 ? '+' : ''}$${Math.abs(transaction.amount).toFixed(2)}`;
+
+                    row.innerHTML = `
+                        <td>${transaction.date}</td>
+                        <td>${transaction.id}</td>
+                        <td>${transaction.description}</td>
+                        <td class="${amountClass}">${formattedAmount}</td>
+                        <td>$${transaction.balance.toFixed(2)}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+
+            // Initial render of all transactions
+            renderTransactions(allTransactions);
+
+            // Event listener for the dropdown
+            statementPeriodSelect.addEventListener('change', (event) => {
+                const selectedValue = event.target.value;
+                let filteredTransactions = [];
+                const now = new Date();
+                
+                switch (selectedValue) {
+                    case 'current':
+                        const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                        filteredTransactions = allTransactions.filter(t => new Date(t.date) >= currentMonthStart);
+                        break;
+                    case 'last_3_months':
+                        const threeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+                        filteredTransactions = allTransactions.filter(t => new Date(t.date) >= threeMonthsAgo);
+                        break;
+                    case 'last_6_months':
+                        const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+                        filteredTransactions = allTransactions.filter(t => new Date(t.date) >= sixMonthsAgo);
+                        break;
+                    case 'last_12_months':
+                        const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate());
+                        filteredTransactions = allTransactions.filter(t => new Date(t.date) >= twelveMonthsAgo);
+                        break;
+                    default:
+                        filteredTransactions = allTransactions;
+                        break;
+                }
+                renderTransactions(filteredTransactions);
+            });
+        });
+        /* JavaScript ends here */
+    </script>
+</body>
+</html>
